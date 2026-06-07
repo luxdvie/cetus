@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/*
+  CETUS — locked brand surface.
+  The deep is near-black blue-green. One warm lantern beam pushes back the dark.
+  A sickly bioluminescent teal is the eldritch tell. A bruise-red is the panic.
+  Do not add new hues. Vary value, not palette. (see AGENTS.md)
+*/
+:root {
+  --abyss: #04080b; /* darkest water / vignette center */
+  --deep: #081218; /* mid-field water */
+  --tide: #0e2128; /* shallows, raised surfaces */
+  --bone: #d8d2bf; /* primary text, off-white */
+  --ash: #7d8a86; /* muted text, labels */
+  --lantern: #f0a838; /* THE warm beam — boat light, gold, the single accent */
+  --ember: #c8631f; /* deeper warm, trophy, embers */
+  --lumen: #46c4b0; /* bioluminescent teal — eldritch, panic glow, aberrant */
+  --bruise: #7c2740; /* high panic, blood, danger */
+  --rot: #5a6b3a; /* spoilage, infected */
+}
+
+@theme inline {
+  --color-abyss: var(--abyss);
+  --color-deep: var(--deep);
+  --color-tide: var(--tide);
+  --color-bone: var(--bone);
+  --color-ash: var(--ash);
+  --color-lantern: var(--lantern);
+  --color-ember: var(--ember);
+  --color-lumen: var(--lumen);
+  --color-bruise: var(--bruise);
+  --color-rot: var(--rot);
+  --font-pixel: var(--font-vt323), ui-monospace, monospace;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--abyss);
+  color: var(--bone);
+  font-family: var(--font-pixel);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* Pixel-crisp everywhere. The deep has no antialiasing. */
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeSpeed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+  touch-action: none;
+}
+
+/* Prevent iOS double-tap zoom / text selection on game chrome */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---- Atmosphere utilities ---- */
+
+/* Scanline + vignette wash layered over the whole frame */
+.crt::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.16) 0px,
+      rgba(0, 0, 0, 0.16) 1px,
+      transparent 2px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 50% 48%,
+      transparent 38%,
+      rgba(2, 4, 6, 0.55) 100%
+    );
+  mix-blend-mode: multiply;
+}
+
+/* Letterpress glow for the lantern accent */
+.beam {
+  color: var(--lantern);
+  text-shadow: 0 0 8px rgba(240, 168, 56, 0.35);
+}
+.glow-lumen {
+  color: var(--lumen);
+  text-shadow: 0 0 10px rgba(70, 196, 176, 0.45);
+}
+
+/* Flicker for degraded / panic states */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.55; }
+  43% { opacity: 1; }
+  78% { opacity: 1; }
+  79% { opacity: 0.4; }
+  80% { opacity: 1; }
+}
+.flicker {
+  animation: flicker 4.5s infinite steps(1);
+}
+
+@keyframes pulse-beam {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; text-shadow: 0 0 16px rgba(240, 168, 56, 0.6); }
+}
+.pulse-beam {
+  animation: pulse-beam 3.2s ease-in-out infinite;
+}
+
+/* Rising-from-the-deep entrance */
+@keyframes surface {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.surface {
+  animation: surface 0.6s ease-out both;
+}
+
+/* Panic chromatic jitter — applied to the world frame at high panic */
+@keyframes seize {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+}
+.seize {
+  animation: seize 0.18s steps(2) infinite;
+}
+
+/* Thin hairline divider in bone */
+.hr {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216, 210, 191, 0.25),
+    transparent
+  );
+}
+
+/* Tracking-wide micro labels, the Waystation convention */
+.label {
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--ash);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(125, 138, 134, 0.4);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
